@@ -4,6 +4,7 @@ import './App.css'
 const WHATSAPP_NUMBER = '221778428000'
 const CAUTION = 30000
 const HOURLY_RATE = 2200
+const INSTALLATION_FEE = 1000
 
 const PRICES = {
   'Demi-journée': 13200,
@@ -41,6 +42,10 @@ const initialForm = {
 
 function formatFCFA(amount) {
   return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+}
+
+function getPrice(formule, duree) {
+  return PRICES[duree] + (formule === 'installation' ? INSTALLATION_FEE : 0)
 }
 
 function formatDateFr(value) {
@@ -175,7 +180,7 @@ export default function App() {
     { src: `${base}images/projecteur/IMG%203.webp`, thumb: `${base}images/projecteur/IMG%203.webp`, alt: 'Vidéoprojecteur AMEELA - vue détaillée', width: 500, height: 500 },
   ]), [base])
 
-  const prix = useMemo(() => PRICES[form.duree], [form.duree])
+  const prix = useMemo(() => getPrice(form.formule, form.duree), [form.formule, form.duree])
   const acompte = Math.round(prix / 2)
 
   useEffect(() => {
@@ -442,7 +447,7 @@ export default function App() {
               </div>
               <ul className="tarif-prices">
                 {DURATION_OPTIONS.map((opt) => (
-                  <li className="tarif-row" key={opt}><span className="tarif-duration">{opt} ({DURATION_HOURS[opt]} heures)</span><span className="tarif-amount">{formatFCFA(PRICES[opt])} <small>FCFA</small></span></li>
+                  <li className="tarif-row" key={opt}><span className="tarif-duration">{opt} ({DURATION_HOURS[opt]} heures)</span><span className="tarif-amount">{formatFCFA(getPrice('simple', opt))} <small>FCFA</small></span></li>
                 ))}
               </ul>
               <button className="btn btn-outline-dark btn-block" onClick={() => { setForm((p) => ({ ...p, formule: 'simple' })); goTo('reservation') }}>Choisir cette formule</button>
@@ -457,7 +462,7 @@ export default function App() {
               </div>
               <ul className="tarif-prices">
                 {DURATION_OPTIONS.map((opt) => (
-                  <li className="tarif-row" key={opt}><span className="tarif-duration">{opt} ({DURATION_HOURS[opt]} heures)</span><span className="tarif-amount">{formatFCFA(PRICES[opt])} <small>FCFA</small></span></li>
+                  <li className="tarif-row" key={opt}><span className="tarif-duration">{opt} ({DURATION_HOURS[opt]} heures)</span><span className="tarif-amount">{formatFCFA(getPrice('installation', opt))} <small>FCFA</small></span></li>
                 ))}
               </ul>
               <button className="btn btn-primary btn-block" onClick={() => { setForm((p) => ({ ...p, formule: 'installation' })); goTo('reservation') }}>Choisir cette formule</button>
@@ -563,7 +568,7 @@ export default function App() {
                       <span className="formule-name">Livraison simple</span>
                       <span className="formule-desc">Le projecteur vous est livré, prêt à l'emploi.</span>
                     </span>
-                    <span className="formule-price">{formatFCFA(prix)} <small>FCFA</small></span>
+                    <span className="formule-price">{formatFCFA(getPrice('simple', form.duree))} <small>FCFA</small></span>
                   </label>
                   <label className={`formule-option ${form.formule === 'installation' ? 'active' : ''}`}>
                     <input type="radio" name="formule" value="installation" checked={form.formule === 'installation'} onChange={handleChange} />
@@ -572,7 +577,7 @@ export default function App() {
                       <span className="formule-name">Livraison avec installation</span>
                       <span className="formule-desc">Nous livrons et installons le projecteur sur place.</span>
                     </span>
-                    <span className="formule-price">{formatFCFA(prix)} <small>FCFA</small></span>
+                    <span className="formule-price">{formatFCFA(getPrice('installation', form.duree))} <small>FCFA</small></span>
                   </label>
                 </div>
                 <p className="formule-hint">Tarif affiché pour : <strong>{form.duree} ({DURATION_HOURS[form.duree]} heures)</strong> — {formatFCFA(prix)} FCFA.</p>
