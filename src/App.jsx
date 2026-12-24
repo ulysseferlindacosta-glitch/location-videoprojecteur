@@ -3,18 +3,18 @@ import './App.css'
 
 const WHATSAPP_NUMBER = '221778428000'
 const CAUTION = 30000
+const HOURLY_RATE = 2200
 
 const PRICES = {
-  simple: {
-    '4 heures': 5000,
-    'Demi-journée': 7500,
-    'Journée': 10000,
-  },
-  installation: {
-    '4 heures': 7500,
-    'Demi-journée': 10000,
-    'Journée': 15000,
-  },
+  'Demi-journée': 13200,
+  'Journée': 26400,
+  'Nuitée': 26400,
+}
+
+const DURATION_HOURS = {
+  'Demi-journée': 6,
+  'Journée': 12,
+  'Nuitée': 12,
 }
 
 const FORMULE_LABELS = {
@@ -22,7 +22,7 @@ const FORMULE_LABELS = {
   installation: 'Livraison avec installation',
 }
 
-const DURATION_OPTIONS = ['4 heures', 'Demi-journée', 'Journée']
+const DURATION_OPTIONS = Object.keys(PRICES)
 
 const initialForm = {
   nom: '',
@@ -30,7 +30,7 @@ const initialForm = {
   adresseClient: '',
   date: '',
   heure: '',
-  duree: '4 heures',
+  duree: 'Demi-journée',
   formule: 'simple',
   quartier: '',
   pointRepere: '',
@@ -66,7 +66,7 @@ function buildWhatsAppMessage(data, prix) {
     '',
     `Date : ${formatDateFr(data.date)}`,
     `Heure : ${data.heure || 'À préciser'}`,
-    `Durée : ${data.duree}`,
+    `Durée : ${data.duree} (${DURATION_HOURS[data.duree]} heures)`,
     `Prestation : ${FORMULE_LABELS[data.formule]}`,
     '',
     'LIEU DE LIVRAISON',
@@ -175,7 +175,7 @@ export default function App() {
     { src: `${base}images/projecteur/IMG%203.webp`, thumb: `${base}images/projecteur/IMG%203.webp`, alt: 'Vidéoprojecteur AMEELA - vue détaillée', width: 500, height: 500 },
   ]), [base])
 
-  const prix = useMemo(() => PRICES[form.formule][form.duree], [form.formule, form.duree])
+  const prix = useMemo(() => PRICES[form.duree], [form.duree])
   const acompte = Math.round(prix / 2)
 
   useEffect(() => {
@@ -441,9 +441,9 @@ export default function App() {
                 <p className="tarif-tagline">Vous récupérez le projecteur, prêt à l'emploi.</p>
               </div>
               <ul className="tarif-prices">
-                <li className="tarif-row"><span className="tarif-duration">4 heures</span><span className="tarif-amount">5 000 <small>FCFA</small></span></li>
-                <li className="tarif-row"><span className="tarif-duration">Demi-journée</span><span className="tarif-amount">7 500 <small>FCFA</small></span></li>
-                <li className="tarif-row"><span className="tarif-duration">Journée</span><span className="tarif-amount">10 000 <small>FCFA</small></span></li>
+                {DURATION_OPTIONS.map((opt) => (
+                  <li className="tarif-row" key={opt}><span className="tarif-duration">{opt} ({DURATION_HOURS[opt]} heures)</span><span className="tarif-amount">{formatFCFA(PRICES[opt])} <small>FCFA</small></span></li>
+                ))}
               </ul>
               <button className="btn btn-outline-dark btn-block" onClick={() => { setForm((p) => ({ ...p, formule: 'simple' })); goTo('reservation') }}>Choisir cette formule</button>
             </div>
@@ -456,9 +456,9 @@ export default function App() {
                 <p className="tarif-tagline">On vous livre et on installe le projecteur sur place.</p>
               </div>
               <ul className="tarif-prices">
-                <li className="tarif-row"><span className="tarif-duration">4 heures</span><span className="tarif-amount">7 500 <small>FCFA</small></span></li>
-                <li className="tarif-row"><span className="tarif-duration">Demi-journée</span><span className="tarif-amount">10 000 <small>FCFA</small></span></li>
-                <li className="tarif-row"><span className="tarif-duration">Journée</span><span className="tarif-amount">15 000 <small>FCFA</small></span></li>
+                {DURATION_OPTIONS.map((opt) => (
+                  <li className="tarif-row" key={opt}><span className="tarif-duration">{opt} ({DURATION_HOURS[opt]} heures)</span><span className="tarif-amount">{formatFCFA(PRICES[opt])} <small>FCFA</small></span></li>
+                ))}
               </ul>
               <button className="btn btn-primary btn-block" onClick={() => { setForm((p) => ({ ...p, formule: 'installation' })); goTo('reservation') }}>Choisir cette formule</button>
             </div>
@@ -467,7 +467,7 @@ export default function App() {
           <div className="tarifs-conditions">
             <h3 className="tarifs-conditions-title">Conditions complémentaires</h3>
             <ul className="conditions-list">
-              <li><span className="cond-icon"><IconCheck /></span><span><strong>Heure supplémentaire :</strong> 1 000 FCFA.</span></li>
+              <li><span className="cond-icon"><IconCheck /></span><span><strong>Heure supplémentaire :</strong> {formatFCFA(HOURLY_RATE)} FCFA.</span></li>
               <li><span className="cond-icon"><IconCheck /></span><span><strong>Livraison hors zone proche :</strong> supplément selon la distance.</span></li>
               <li><span className="cond-icon"><IconCheck /></span><span><strong>Caution remboursable :</strong> 30 000 FCFA, sous réserve de confirmation.</span></li>
               <li><span className="cond-icon"><IconCheck /></span><span><strong>Réservation :</strong> avec acompte de 50 %.</span></li>
@@ -539,7 +539,7 @@ export default function App() {
                       {DURATION_OPTIONS.map((opt) => (
                         <label key={opt} className={`segmented-option ${form.duree === opt ? 'active' : ''}`}>
                           <input type="radio" name="duree" value={opt} checked={form.duree === opt} onChange={handleChange} />
-                          <span>{opt}</span>
+                          <span>{opt} ({DURATION_HOURS[opt]} h)</span>
                         </label>
                       ))}
                     </div>
@@ -563,7 +563,7 @@ export default function App() {
                       <span className="formule-name">Livraison simple</span>
                       <span className="formule-desc">Le projecteur vous est livré, prêt à l'emploi.</span>
                     </span>
-                    <span className="formule-price">{formatFCFA(PRICES.simple[form.duree])} <small>FCFA</small></span>
+                    <span className="formule-price">{formatFCFA(prix)} <small>FCFA</small></span>
                   </label>
                   <label className={`formule-option ${form.formule === 'installation' ? 'active' : ''}`}>
                     <input type="radio" name="formule" value="installation" checked={form.formule === 'installation'} onChange={handleChange} />
@@ -572,10 +572,10 @@ export default function App() {
                       <span className="formule-name">Livraison avec installation</span>
                       <span className="formule-desc">Nous livrons et installons le projecteur sur place.</span>
                     </span>
-                    <span className="formule-price">{formatFCFA(PRICES.installation[form.duree])} <small>FCFA</small></span>
+                    <span className="formule-price">{formatFCFA(prix)} <small>FCFA</small></span>
                   </label>
                 </div>
-                <p className="formule-hint">Tarif affiché pour : <strong>{form.duree}</strong>.</p>
+                <p className="formule-hint">Tarif affiché pour : <strong>{form.duree} ({DURATION_HOURS[form.duree]} heures)</strong> — {formatFCFA(prix)} FCFA.</p>
               </div>
 
               <div className="form-block">
@@ -632,7 +632,7 @@ export default function App() {
                   <div className="recap-row"><span className="recap-label">Nom du client</span><span className="recap-value">{form.nom.trim() || '—'}</span></div>
                   <div className="recap-row"><span className="recap-label">Date de réservation</span><span className="recap-value">{formatDateFr(form.date)}</span></div>
                   <div className="recap-row"><span className="recap-label">Heure</span><span className="recap-value">{form.heure || '—'}</span></div>
-                  <div className="recap-row"><span className="recap-label">Durée</span><span className="recap-value">{form.duree}</span></div>
+                  <div className="recap-row"><span className="recap-label">Durée</span><span className="recap-value">{form.duree} ({DURATION_HOURS[form.duree]} heures)</span></div>
                   <div className="recap-row"><span className="recap-label">Formule sélectionnée</span><span className="recap-value">{FORMULE_LABELS[form.formule]}</span></div>
                   <div className="recap-divider"></div>
                   <div className="recap-row"><span className="recap-label">Prix de location</span><span className="recap-value price">{formatFCFA(prix)} FCFA</span></div>
